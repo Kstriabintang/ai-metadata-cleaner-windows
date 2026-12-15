@@ -35,7 +35,8 @@ $patterns = @(
     'Show-ToolMenu.ps1', 'Register-ExplorerMenu.ps1',
     'install.cmd', 'Remove-ImageMetadata.cmd', 'Test-ImageMetadata.cmd',
     'uninstall.ps1', 'README.md', 'config.json',
-    'lib\Common.ps1', 'tests\Run-Tests.ps1', 'tools\manifest.ps1'
+    'lib\Common.ps1', 'tests\Run-Tests.ps1', 'tools\manifest.ps1',
+    '..\docs\Make-Demo.ps1', '..\docs\Make-Screenshots.ps1', '..\docs\Make-Comparison.ps1'
 )
 
 # Hash konten yang dinormalisasi: BOM UTF-8 dibuang, CRLF → LF.
@@ -61,8 +62,11 @@ $entries = New-Object System.Collections.Generic.List[object]
 foreach ($rel in $patterns) {
     $full = Join-Path $root $rel
     if (-not (Test-Path -LiteralPath $full)) { continue }
+    # Tampilkan path relatif terhadap akar repo, bukan terhadap windows/.
+    $display = $rel.Replace('\', '/')
+    if ($display.StartsWith('../')) { $display = $display.Substring(3) } else { $display = 'windows/' + $display }
     $entries.Add([ordered]@{
-        path   = $rel.Replace('\', '/')
+        path   = $display
         sha256 = Get-NormalizedHash -Path $full
         bytes  = (Get-Item -LiteralPath $full).Length
     })

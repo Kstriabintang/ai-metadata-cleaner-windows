@@ -2,77 +2,92 @@
     "tool":  "AI Metadata Cleaner (Windows)",
     "version":  "1.0.0",
     "exiftoolVersion":  "13.68",
-    "createdAt":  "2026-12-15T17:18:17.2488766+07:00",
+    "createdAt":  "2026-12-15T17:47:15.8161112+07:00",
     "files":  [
                   {
-                      "path":  "install.ps1",
+                      "path":  "windows/install.ps1",
                       "sha256":  "1D82F691215269BEB323DC4E7C2A95691E2CF7BB63379FACE0A2F1B58183E24B",
                       "bytes":  10552
                   },
                   {
-                      "path":  "Remove-ImageMetadata.ps1",
+                      "path":  "windows/Remove-ImageMetadata.ps1",
                       "sha256":  "6106E729C25183E9D6F943DCCCFDF6E3FBDF5BBA694E8418ADB1BEFBBDAAC2EE",
                       "bytes":  16113
                   },
                   {
-                      "path":  "Test-ImageMetadata.ps1",
+                      "path":  "windows/Test-ImageMetadata.ps1",
                       "sha256":  "7CA7C7C13986164C67007F134D81F7AD68C8D2A1668E7A932F926D773F72770B",
                       "bytes":  6123
                   },
                   {
-                      "path":  "Show-ToolMenu.ps1",
+                      "path":  "windows/Show-ToolMenu.ps1",
                       "sha256":  "CCE803A46D08C2D8E6C8A164E7067CEA1CEB80B47FF112C2EAA744CC8ABD11F7",
                       "bytes":  4784
                   },
                   {
-                      "path":  "Register-ExplorerMenu.ps1",
+                      "path":  "windows/Register-ExplorerMenu.ps1",
                       "sha256":  "88660DBA59A6E0317EA8B589A3C3C95924AC77DC3A28BBFB5B33BE0059E76EF7",
                       "bytes":  2948
                   },
                   {
-                      "path":  "install.cmd",
+                      "path":  "windows/install.cmd",
                       "sha256":  "B5CDE5B7BAFA7DAC57F51CD7B9A44569CCCF57BE9E3B4FCAB619BC7FBCE34845",
                       "bytes":  632
                   },
                   {
-                      "path":  "Remove-ImageMetadata.cmd",
+                      "path":  "windows/Remove-ImageMetadata.cmd",
                       "sha256":  "3DCAA14BA3CD7574353EF56AD33706804467674F69314721BE912A704A79A851",
                       "bytes":  1102
                   },
                   {
-                      "path":  "Test-ImageMetadata.cmd",
+                      "path":  "windows/Test-ImageMetadata.cmd",
                       "sha256":  "57E449DDE7AD67D39509E424A8A83C128CB556939E2D8E1945FC1908A45E975D",
                       "bytes":  867
                   },
                   {
-                      "path":  "uninstall.ps1",
+                      "path":  "windows/uninstall.ps1",
                       "sha256":  "D6692F2DDD4E4549C39A92429791681A821DA0ACDC0860A51D4EDAF97C29AEBC",
                       "bytes":  2629
                   },
                   {
-                      "path":  "README.md",
+                      "path":  "windows/README.md",
                       "sha256":  "C59A6CDB762F4D9BF123F8D90DC8E9A8B8764B1F9320BC983601A07997BDBFDD",
                       "bytes":  6534
                   },
                   {
-                      "path":  "config.json",
+                      "path":  "windows/config.json",
                       "sha256":  "170457A0D889E6798168C19B74A4FE8CD35DCBE21B622CCFD9840E2F8FF6339A",
                       "bytes":  353
                   },
                   {
-                      "path":  "lib/Common.ps1",
+                      "path":  "windows/lib/Common.ps1",
                       "sha256":  "F2704A4574FC2E5F9EB971AD98C82CB58D79711D13FA23865F1ABE221C04CEA6",
                       "bytes":  17184
                   },
                   {
-                      "path":  "tests/Run-Tests.ps1",
+                      "path":  "windows/tests/Run-Tests.ps1",
                       "sha256":  "29E8830F4AA24DD1474AF3F53FE610ECE6274B85187057DE907728AF323F97DD",
                       "bytes":  12225
                   },
                   {
-                      "path":  "tools/manifest.ps1",
-                      "sha256":  "B8E3F79BC6A487349886CC244E7C6E1C51378BE55C34A02A69951BEFBFCF473E",
-                      "bytes":  3964
+                      "path":  "windows/tools/manifest.ps1",
+                      "sha256":  "66E435D30DEF34CA78D8D66C004296134C8E0424E363E28BDA735FE7FA2C36DC",
+                      "bytes":  4269
+                  },
+                  {
+                      "path":  "docs/Make-Demo.ps1",
+                      "sha256":  "E622E1FA4BE690FA4F1BFFEBA9A77527998047FE54628AB73C044D35909AF21C",
+                      "bytes":  5047
+                  },
+                  {
+                      "path":  "docs/Make-Screenshots.ps1",
+                      "sha256":  "F438E1FB66912E24153F8D5C842984BECB2D67A01D03E4BF811991FEC7DE5442",
+                      "bytes":  8751
+                  },
+                  {
+                      "path":  "docs/Make-Comparison.ps1",
+                      "sha256":  "6E9C59BF71F6A8F5B36C1071432BA5E726A694FDC67F99D5313F1DD81BAE528D",
+                      "bytes":  1961
                   }
               ]
 }
