@@ -32,7 +32,7 @@ $manifestPath = Join-Path $root 'manifest.json'
 # Berkas sumber (bukan ExifTool, bukan output).
 $patterns = @(
     'install.ps1', 'Remove-ImageMetadata.ps1', 'Test-ImageMetadata.ps1',
-    'Show-ToolMenu.ps1', 'Register-ExplorerMenu.ps1',
+    'Show-ToolMenu.ps1', 'Register-ExplorerMenu.ps1', 'Clear-PdfMetadata.ps1',
     'install.cmd', 'Remove-ImageMetadata.cmd', 'Test-ImageMetadata.cmd',
     'uninstall.ps1', 'README.md', 'config.json',
     'lib\Common.ps1', 'tests\Run-Tests.ps1', 'tools\manifest.ps1',

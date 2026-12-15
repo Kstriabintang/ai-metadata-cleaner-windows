@@ -18,7 +18,7 @@ Menghapus metadata AI dari gambar — **C2PA / Content Credentials / JUMBF**, `t
 | Backup | ✗ | **copy / zip** otomatis |
 | Audit | ✗ | **manifest.json + results.csv** |
 | Format | 9 | 9 + **RAW** (CR2, NEF, ARW, DNG, dll) |
-| Test | ✗ | **11 test otomatis** |
+| Test | ✗ | **16 test otomatis** |
 | Cara pakai | Terminal | **Klik-dua-kali / drag & drop** (`.cmd`), tidak perlu ubah ExecutionPolicy |
 
 ---
@@ -97,6 +97,33 @@ Installer akan:
 
 ---
 
+## PDF
+
+`exiftool -all=` **tidak bekerja untuk PDF** — ExifTool sendiri memperingatkan
+*"PDF edits are reversible"*, dan manifest **C2PA / Content Credentials** yang
+ditempel lewat *incremental update* tidak tersentuh sama sekali.
+
+`Clear-PdfMetadata.ps1` menanganinya dengan operasi byte presisi:
+
+```powershell
+.\Clear-PdfMetadata.ps1 "dokumen.pdf"
+# hasil: dokumen_clean.pdf
+```
+
+1. Membuang *incremental update* (segmen setelah `%%EOF` pertama) — tempat C2PA biasanya ditempel.
+2. Menetralkan rujukan `/Info` di trailer.
+3. Mengosongkan nilai `Title`, `Author`, `CreationDate`, dll.
+4. Menjaga **panjang byte tetap sama** agar offset xref tidak bergeser — inilah yang membuat PDF tetap valid dan bisa dirender.
+
+> **Konsekuensi:** operasi ini murni byte-level, bukan forensik. Byte lama yang
+> ditimpa spasi masih bisa dipulihkan alat recovery tingkat lanjut. Yang dijamin
+> hilang adalah metadata yang dibaca aplikasi.
+
+Berkas asli tidak pernah diubah — hash sumber diverifikasi sebelum dan sesudah
+(lihat test `PDF: metadata C2PA & Info dibersihkan`).
+
+---
+
 ## Parameter `Remove-ImageMetadata.ps1`
 
 | Parameter | Default | Keterangan |
@@ -137,11 +164,12 @@ windows/
 ├── Test-ImageMetadata.cmd       # Launcher verifikasi
 ├── Show-ToolMenu.ps1            # Dialog GUI
 ├── Register-ExplorerMenu.ps1    # Menu klik-kanan Explorer
+├── Clear-PdfMetadata.ps1        # Bersihkan metadata PDF (C2PA/Info)
 ├── uninstall.ps1                # Hapus
 ├── config.json                  # Konfigurasi (dibuat oleh installer)
 ├── manifest.json                # Checksum berkas sumber
 ├── lib/Common.ps1               # Library bersama
-├── tests/Run-Tests.ps1          # 11 test otomatis
+├── tests/Run-Tests.ps1          # 16 test otomatis
 ├── tools/exiftool.exe           # ExifTool 13.68 (diunduh)
 └── backups/                     # Salinan asli (bila -Backup)
 ```

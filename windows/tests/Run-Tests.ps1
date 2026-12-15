@@ -35,6 +35,7 @@ $ErrorActionPreference = 'Stop'
 $root      = Get-CleanerRoot
 $cleanPs1  = Join-Path $root 'Remove-ImageMetadata.ps1'
 $verifyPs1 = Join-Path $root 'Test-ImageMetadata.ps1'
+$pdfPs1    = Join-Path $root 'Clear-PdfMetadata.ps1'
 $exe       = Assert-CleanerExifTool
 
 $pass = 0
@@ -236,6 +237,115 @@ Test-Case 'Launcher .cmd benar-benar berjalan tanpa mengubah kebijakan' {
     $null = cmd.exe /c "`"$cmdPath`" `"$dir`" -Quiet < nul" 2>&1
     $produced = Join-Path $dir 'output\l.png'
     Assert-True (Test-Path -LiteralPath $produced) 'Launcher .cmd tidak menghasilkan output'
+}
+
+# ---------------------------------------------------------------------------
+# 11. PDF — Clear-PdfMetadata.ps1
+#    Regresi: penggantian /Info dan pengosongan tag WAJIB menjaga panjang byte,
+#    karena offset xref dihitung per byte. Bug sebelumnya menggeser PDF
+#    sehingga halaman tidak bisa dirender.
+# ---------------------------------------------------------------------------
+Test-Case 'PDF: metadata C2PA & Info dibersihkan, offset xref tetap valid' {
+    $L1 = [System.Text.Encoding]::GetEncoding(28591)
+
+    # Bangun PDF minimal dengan offset xref yang DIHITUNG, bukan ditulis tangan.
+    $objs = @(
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>'
+    )
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.Append("%PDF-1.4`n")
+    $offsets = @()
+    for ($i = 0; $i -lt $objs.Count; $i++) {
+        $offsets += $sb.Length
+        [void]$sb.Append(("{0} 0 obj`n{1}`nendobj`n" -f ($i + 1), $objs[$i]))
+    }
+    $xrefPos = $sb.Length
+    [void]$sb.Append(("xref`n0 {0}`n" -f ($objs.Count + 1)))
+    [void]$sb.Append("0000000000 65536 f `n")
+    foreach ($o in $offsets) { [void]$sb.Append(("{0:D10} 00000 n `n" -f $o)) }
+    [void]$sb.Append("trailer`n<< /Root 1 0 R /Size $($objs.Count + 1) >>`n")
+    [void]$sb.Append("startxref`n$xrefPos`n%%EOF`n")
+
+    # Incremental update berisi kamus Info sensitif + manifest C2PA.
+    # Harus ditambahkan SETELAH %%EOF pertama.
+    $upd = @"
+4 0 obj
+<< /Title (JudulRahasia) /Author (PenulisRahasia) /CreationDate (D:20260101000000Z) >>
+endobj
+5 0 obj
+<< /AFRelationship /C2PA_Manifest /Desc (Content Credentials) /Type /Filespec >>
+endobj
+trailer
+<< /Size 6 /Root 1 0 R /Info 4 0 R /Prev $xrefPos >>
+%%EOF
+"@
+
+    $pdfPath = Join-Path $work 'sample.pdf'
+    [System.IO.File]::WriteAllText($pdfPath, ($sb.ToString() + $upd), (New-Object System.Text.UTF8Encoding($false)))
+
+    $beforeHash = (Get-FileHash -LiteralPath $pdfPath -Algorithm SHA256).Hash
+
+    $outPath = Join-Path $work 'sample_clean.pdf'
+    $null = & $pdfPs1 -Path $pdfPath -OutputPath $outPath 6>$null
+
+    Assert-True (Test-Path -LiteralPath $outPath) 'PDF hasil tidak dibuat'
+
+    # Sumber tidak boleh berubah.
+    $afterHash = (Get-FileHash -LiteralPath $pdfPath -Algorithm SHA256).Hash
+    Assert-True ($beforeHash -eq $afterHash) 'Berkas sumber PDF berubah'
+
+    $outBytes = [System.IO.File]::ReadAllBytes($outPath)
+    $outText = $L1.GetString($outBytes)
+
+    # C2PA dan nilai Info harus hilang.
+    Assert-True (-not $outText.Contains('C2PA')) 'C2PA masih ada di PDF hasil'
+    Assert-True (-not $outText.Contains('Content Credentials')) 'Content Credentials masih ada'
+    Assert-True (-not $outText.Contains('JudulRahasia')) 'Judul masih ada'
+    Assert-True (-not $outText.Contains('PenulisRahasia')) 'Penulis masih ada'
+    Assert-True (-not $outText.Contains('20260101000000')) 'Tanggal masih ada'
+
+    # Struktur PDF tetap utuh.
+    Assert-True ($outText.StartsWith('%PDF-')) 'Header PDF hilang'
+    Assert-True (([regex]::Matches($outText, '%%EOF')).Count -eq 1) 'Jumlah %%EOF salah (incremental tidak dibuang)'
+    Assert-True ($outText.Contains('/Root')) 'Trailer /Root hilang'
+
+    # REGRESI: setiap offset xref harus menunjuk awal objek yang benar.
+    $xrefMatch = [regex]::Match($outText, 'xref\s+0\s+(\d+)\s+((?:\d{10}\s+\d{5}\s+[nf]\s*)+)')
+    Assert-True $xrefMatch.Success 'Tabel xref tidak ditemukan'
+
+    $entries = [regex]::Matches($xrefMatch.Groups[2].Value, '(\d{10})\s+(\d{5})\s+([nf])')
+    $checked = 0
+    foreach ($e in $entries) {
+        if ($e.Groups[3].Value -ne 'n') { continue }
+        $offset = [int]$e.Groups[1].Value
+        $checked++
+        Assert-True ($offset -lt $outBytes.Length) ("Offset xref {0} di luar berkas" -f $offset)
+        $snippet = $outText.Substring($offset, [Math]::Min(24, $outText.Length - $offset))
+        Assert-True ($snippet -match '^\d+\s+\d+\s+obj') ("Offset xref {0} tidak menunjuk objek: [{1}]" -f $offset, ($snippet -replace "`n", '\n'))
+    }
+    Assert-True ($checked -gt 0) 'Tidak ada entri xref yang diperiksa'
+}
+
+Test-Case 'PDF: menolak sumber = tujuan (mencegah berkas asli tertimpa)' {
+    $pdfPath = Join-Path $work 'guard.pdf'
+    [System.IO.File]::WriteAllText($pdfPath, '%PDF-1.4' + "`n" + '%%EOF', (New-Object System.Text.UTF8Encoding($false)))
+    $threw = $false
+    try {
+        $null = & $pdfPs1 -Path $pdfPath -OutputPath $pdfPath 6>$null
+    } catch { $threw = $true }
+    Assert-True $threw 'Seharusnya menolak bila OutputPath = Path'
+}
+
+Test-Case 'PDF: menolak berkas non-PDF' {
+    $bad = Join-Path $work 'bukan.pdf'
+    [System.IO.File]::WriteAllText($bad, 'ini bukan pdf sama sekali', (New-Object System.Text.UTF8Encoding($false)))
+    $threw = $false
+    try {
+        $null = & $pdfPs1 -Path $bad -OutputPath (Join-Path $work 'x.pdf') 6>$null
+    } catch { $threw = $true }
+    Assert-True $threw 'Seharusnya menolak berkas non-PDF'
 }
 
 # ---------------------------------------------------------------------------
