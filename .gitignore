@@ -1,0 +1,21 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test output
+cleaned/
+*.original
+
+# Temp files
+*.tmp
+*.bak
+
+# ---- Windows edition ----
+# ExifTool hasil unduhan (diperoleh lewat install.ps1)
+windows/tools/exiftool.exe
+windows/tools/exiftool(-k).exe
+windows/tools/exiftool_files/
+# Salinan asli & hasil batch
+windows/backups/
+# Catatan lokal
+windows/*.log

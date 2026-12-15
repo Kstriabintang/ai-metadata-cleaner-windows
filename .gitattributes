@@ -1,0 +1,22 @@
+# Normalisasi line ending lintas platform
+* text=auto
+
+# PowerShell & batch: CRLF (wajib agar .cmd berjalan benar di Windows)
+*.ps1   text eol=crlf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# Dokumentasi & data
+*.md    text eol=lf
+*.json  text eol=lf
+*.txt   text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Biner
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.exe   binary
+*.zip   binary
+*.bundle binary

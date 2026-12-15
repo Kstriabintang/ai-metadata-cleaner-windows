@@ -1,0 +1,52 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: PowerShell ${{ matrix.ps }} on windows-latest
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ps: [ '5.1', '7' ]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Info
+        shell: pwsh
+        run: |
+          $PSVersionTable | Out-String
+
+      - name: Pasang ExifTool (dengan verifikasi SHA-256)
+        shell: pwsh
+        run: |
+          if ('${{ matrix.ps }}' -eq '5.1') {
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/install.ps1
+          } else {
+            ./windows/install.ps1
+          }
+
+      - name: Jalankan test suite
+        shell: pwsh
+        run: |
+          if ('${{ matrix.ps }}' -eq '5.1') {
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/tests/Run-Tests.ps1
+          } else {
+            ./windows/tests/Run-Tests.ps1
+          }
+
+      - name: Periksa checksum berkas sumber
+        shell: pwsh
+        run: |
+          if ('${{ matrix.ps }}' -eq '5.1') {
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/tools/manifest.ps1 -Verify
+          } else {
+            ./windows/tools/manifest.ps1 -Verify
+          }

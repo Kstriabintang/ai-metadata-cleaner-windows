@@ -1,0 +1,13 @@
+{
+    "$schema":  "ai-metadata-cleaner/config-v1",
+    "version":  "1.0.0",
+    "defaultOutput":  "output",
+    "preserveIccProfile":  false,
+    "preserveOrientation":  true,
+    "backupOriginal":  "none",
+    "makeSidecar":  false,
+    "writeManifest":  true,
+    "writeCsv":  true,
+    "includeRaw":  false,
+    "onOccupied":  "version"
+}
