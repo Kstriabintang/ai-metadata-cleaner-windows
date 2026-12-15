@@ -33,9 +33,29 @@ $manifestPath = Join-Path $root 'manifest.json'
 $patterns = @(
     'install.ps1', 'Remove-ImageMetadata.ps1', 'Test-ImageMetadata.ps1',
     'Show-ToolMenu.ps1', 'Register-ExplorerMenu.ps1',
+    'install.cmd', 'Remove-ImageMetadata.cmd', 'Test-ImageMetadata.cmd',
     'uninstall.ps1', 'README.md', 'config.json',
     'lib\Common.ps1', 'tests\Run-Tests.ps1', 'tools\manifest.ps1'
 )
+
+# Hash konten yang dinormalisasi: BOM UTF-8 dibuang, CRLF → LF.
+# Tanpa ini, hash berubah hanya karena .gitattributes mengonversi line ending
+# saat checkout — manifest jadi tidak portabel antar-mesin/OS.
+function Get-NormalizedHash {
+    param([Parameter(Mandatory = $true)][string]$Path)
+    $bytes = [System.IO.File]::ReadAllBytes($Path)
+    # Buang BOM UTF-8 bila ada.
+    if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+        $bytes = $bytes[3..($bytes.Length - 1)]
+    }
+    $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+    $normalized = $text -replace "`r`n", "`n" -replace "`r", "`n"
+    $normBytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($normalized)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        return ([System.BitConverter]::ToString($sha.ComputeHash($normBytes)) -replace '-', '')
+    } finally { $sha.Dispose() }
+}
 
 $entries = New-Object System.Collections.Generic.List[object]
 foreach ($rel in $patterns) {
@@ -43,7 +63,7 @@ foreach ($rel in $patterns) {
     if (-not (Test-Path -LiteralPath $full)) { continue }
     $entries.Add([ordered]@{
         path   = $rel.Replace('\', '/')
-        sha256 = (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash
+        sha256 = Get-NormalizedHash -Path $full
         bytes  = (Get-Item -LiteralPath $full).Length
     })
 }

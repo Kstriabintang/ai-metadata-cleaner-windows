@@ -2,36 +2,51 @@
     "tool":  "AI Metadata Cleaner (Windows)",
     "version":  "1.0.0",
     "exiftoolVersion":  "13.68",
-    "createdAt":  "2026-12-15T16:55:10.1371595+07:00",
+    "createdAt":  "2026-12-15T17:18:17.2488766+07:00",
     "files":  [
                   {
                       "path":  "install.ps1",
-                      "sha256":  "D3E667AFA45F67E952F22BE9E1A8470A54BF9F582391DF4AD58F8E5A4DEC1C0E",
+                      "sha256":  "1D82F691215269BEB323DC4E7C2A95691E2CF7BB63379FACE0A2F1B58183E24B",
                       "bytes":  10552
                   },
                   {
                       "path":  "Remove-ImageMetadata.ps1",
-                      "sha256":  "B56C77518003ED398BCD874A54B8091B41A3B9F53A51092738750DC0D28FC960",
+                      "sha256":  "6106E729C25183E9D6F943DCCCFDF6E3FBDF5BBA694E8418ADB1BEFBBDAAC2EE",
                       "bytes":  16113
                   },
                   {
                       "path":  "Test-ImageMetadata.ps1",
-                      "sha256":  "0FAD25386751DFAC76B7DE59408C27E013EA0A16A0DF9EDC3D30667FE17E335C",
+                      "sha256":  "7CA7C7C13986164C67007F134D81F7AD68C8D2A1668E7A932F926D773F72770B",
                       "bytes":  6123
                   },
                   {
                       "path":  "Show-ToolMenu.ps1",
-                      "sha256":  "53B4C746FE37EF1E9D2F13FC1DFC55F2AA815FA505F7CA19EDBA4FF1F17C1B77",
+                      "sha256":  "CCE803A46D08C2D8E6C8A164E7067CEA1CEB80B47FF112C2EAA744CC8ABD11F7",
                       "bytes":  4784
                   },
                   {
                       "path":  "Register-ExplorerMenu.ps1",
-                      "sha256":  "B111C7E06F951DE90C2AB912A95F7F13F5F307492CD7096D8E4E45AEC6FB2871",
+                      "sha256":  "88660DBA59A6E0317EA8B589A3C3C95924AC77DC3A28BBFB5B33BE0059E76EF7",
                       "bytes":  2948
                   },
                   {
+                      "path":  "install.cmd",
+                      "sha256":  "B5CDE5B7BAFA7DAC57F51CD7B9A44569CCCF57BE9E3B4FCAB619BC7FBCE34845",
+                      "bytes":  632
+                  },
+                  {
+                      "path":  "Remove-ImageMetadata.cmd",
+                      "sha256":  "3DCAA14BA3CD7574353EF56AD33706804467674F69314721BE912A704A79A851",
+                      "bytes":  1102
+                  },
+                  {
+                      "path":  "Test-ImageMetadata.cmd",
+                      "sha256":  "57E449DDE7AD67D39509E424A8A83C128CB556939E2D8E1945FC1908A45E975D",
+                      "bytes":  867
+                  },
+                  {
                       "path":  "uninstall.ps1",
-                      "sha256":  "1D97B2BBEEBFB36B7612CCC2EF7B7CD957D5691342D083597C2CEDBA6FC52188",
+                      "sha256":  "D6692F2DDD4E4549C39A92429791681A821DA0ACDC0860A51D4EDAF97C29AEBC",
                       "bytes":  2629
                   },
                   {
@@ -41,23 +56,23 @@
                   },
                   {
                       "path":  "config.json",
-                      "sha256":  "7BCFB94977CCC2EA3065C47C546D340A9AB2D1ED145B178A47ECAC0C16C949BA",
+                      "sha256":  "170457A0D889E6798168C19B74A4FE8CD35DCBE21B622CCFD9840E2F8FF6339A",
                       "bytes":  353
                   },
                   {
                       "path":  "lib/Common.ps1",
-                      "sha256":  "B00B440BC6C29A3AE845A6709337DD07EA31ECDE54DC1B5557D8BF8188A86AFC",
+                      "sha256":  "F2704A4574FC2E5F9EB971AD98C82CB58D79711D13FA23865F1ABE221C04CEA6",
                       "bytes":  17184
                   },
                   {
                       "path":  "tests/Run-Tests.ps1",
-                      "sha256":  "65A2023F97BC4E2B1CDD3AB4839C66749367883547A7DD0BA7BBEC1C183A1027",
+                      "sha256":  "29E8830F4AA24DD1474AF3F53FE610ECE6274B85187057DE907728AF323F97DD",
                       "bytes":  12225
                   },
                   {
                       "path":  "tools/manifest.ps1",
-                      "sha256":  "8BDD507AA0D0C84CA7F0AB2D8AA15B4FC39B31797D85EF4133348FDA25DAA0D0",
-                      "bytes":  2972
+                      "sha256":  "B8E3F79BC6A487349886CC244E7C6E1C51378BE55C34A02A69951BEFBFCF473E",
+                      "bytes":  3964
                   }
               ]
 }
